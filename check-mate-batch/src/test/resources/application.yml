@@ -1,0 +1,10 @@
+# 배치 테스트용 인메모리 DB (JobRepository 메타데이터)
+spring:
+  datasource:
+    url: jdbc:h2:mem:batch;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  batch:
+    jdbc:
+      initialize-schema: always

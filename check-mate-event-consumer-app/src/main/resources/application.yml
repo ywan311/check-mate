@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: check-mate-event-consumer
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: check-mate-event-consumer
+      auto-offset-reset: earliest
+
+check-mate:
+  kafka:
+    topic:
+      domain-events: check-mate-domain-events
+
+logging:
+  level:
+    com.yoowkim: DEBUG
+    org.springframework.kafka: INFO

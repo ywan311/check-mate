@@ -1,0 +1,6 @@
+dependencies {
+    api project(':check-mate-domain')
+    implementation 'org.springframework.kafka:spring-kafka'
+    implementation 'org.springframework.boot:spring-boot-starter'
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+}

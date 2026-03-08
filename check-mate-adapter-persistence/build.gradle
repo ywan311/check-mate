@@ -1,0 +1,5 @@
+dependencies {
+    api project(':check-mate-domain')
+    implementation 'org.springframework.boot:spring-boot-starter-data-r2dbc'
+    runtimeOnly 'org.mariadb:r2dbc-mariadb'
+}

@@ -1,0 +1,11 @@
+rootProject.name = 'check-mate'
+
+include 'check-mate-domain'
+include 'check-mate-application'
+include 'check-mate-adapter-persistence'
+include 'check-mate-adapter-web'
+include 'check-mate-adapter-kafka-producer'
+include 'check-mate-adapter-kafka-consumer'
+include 'check-mate-batch'
+include 'check-mate-app'
+include 'check-mate-event-consumer-app'

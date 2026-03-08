@@ -1,0 +1,6 @@
+dependencies {
+    api project(':check-mate-application')
+    implementation 'org.springframework.boot:spring-boot-starter-batch'
+    testImplementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    testRuntimeOnly 'com.h2database:h2'
+}

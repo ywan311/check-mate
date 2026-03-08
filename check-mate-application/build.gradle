@@ -1,0 +1,6 @@
+dependencies {
+    api project(':check-mate-domain')
+    implementation 'org.springframework:spring-context'
+    implementation 'io.projectreactor:reactor-core'
+    testImplementation 'io.projectreactor:reactor-test'
+}

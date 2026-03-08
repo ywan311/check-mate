@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: check-mate
+  r2dbc:
+    username: root
+    password: root
+    url: r2dbc:mariadb://localhost:3306/check-mate
+  datasource:
+    url: jdbc:mariadb://localhost:3306/check-mate
+    username: root
+    password: root
+    driver-class-name: org.mariadb.jdbc.Driver
+  batch:
+    jdbc:
+      initialize-schema: always
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+server:
+  port: 8080
+
+check-mate:
+  kafka:
+    topic:
+      domain-events: check-mate-domain-events
+  batch:
+    complete-expired-schedules:
+      cron: "0 0 * * * *"
+
+logging:
+  level:
+    com.yoowkim: DEBUG
+    org.springframework.kafka: INFO
