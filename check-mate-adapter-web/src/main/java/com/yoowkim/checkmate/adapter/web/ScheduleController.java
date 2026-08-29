@@ -4,8 +4,12 @@ import com.yoowkim.checkmate.application.dto.schedule.ScheduleRequestDto;
 import com.yoowkim.checkmate.application.dto.schedule.ScheduleResponseDto;
 import com.yoowkim.checkmate.application.service.ScheduleApplicationService;
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -15,6 +19,7 @@ import java.time.Instant;
 @RestController
 @RequestMapping("/api/schedules")
 @RequiredArgsConstructor
+@Validated
 public class ScheduleController {
 
     private final ScheduleApplicationService scheduleApplicationService;
@@ -24,8 +29,8 @@ public class ScheduleController {
     public Flux<ScheduleResponseDto> list(
             @RequestParam(required = false) Instant from,
             @RequestParam(required = false) Instant to,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(200) int size) {
         return scheduleApplicationService.list(from, to, page, size);
     }
 
@@ -38,13 +43,13 @@ public class ScheduleController {
     /** 일정 생성 */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Mono<ScheduleResponseDto> create(@RequestBody ScheduleRequestDto request) {
+    public Mono<ScheduleResponseDto> create(@Valid @RequestBody ScheduleRequestDto request) {
         return scheduleApplicationService.create(request);
     }
 
     /** 일정 수정 */
     @PutMapping("/{id}")
-    public Mono<ScheduleResponseDto> update(@PathVariable Long id, @RequestBody ScheduleRequestDto request) {
+    public Mono<ScheduleResponseDto> update(@PathVariable Long id, @Valid @RequestBody ScheduleRequestDto request) {
         return scheduleApplicationService.update(id, request);
     }
 

@@ -14,5 +14,8 @@ public interface ScheduleRepository {
 
     Flux<Schedule> findAll(Instant from, Instant to, int page, int size);
 
+    /** 종료 시각이 기준보다 이르고 아직 완료되지 않은 일정 조회 */
+    Flux<Schedule> findExpiredBefore(Instant before);
+
     Mono<Void> deleteById(Long id);
 }

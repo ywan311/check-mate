@@ -21,11 +21,6 @@ public class Schedule {
     private final Instant createdAt;
     private final Instant updatedAt;
 
-    /** 반복 유형 */
-    public enum RepeatType {
-        NONE, DAILY, WEEKLY, MONTHLY
-    }
-
     /** 저장 후 부여된 id를 반영한 새 인스턴스 반환 */
     public Schedule withId(Long id) {
         return Schedule.builder()
@@ -54,7 +49,7 @@ public class Schedule {
                 .completed(completed)
                 .repeatType(repeatType)
                 .createdAt(createdAt)
-                .updatedAt(updatedAt != null ? updatedAt : Instant.now())
+                .updatedAt(Instant.now())
                 .build();
     }
 }

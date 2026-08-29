@@ -9,6 +9,7 @@ import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.test.context.ContextConfiguration;
 import reactor.core.publisher.Mono;
 
@@ -20,6 +21,7 @@ import static org.mockito.Mockito.when;
 
 /** CompleteExpiredSchedulesJob 설정 로드 및 Step 호출 검증 */
 @SpringBootTest
+@EnableAutoConfiguration
 @ContextConfiguration(classes = {
         com.yoowkim.checkmate.batch.config.BatchConfig.class,
         CompleteExpiredSchedulesJobConfig.class

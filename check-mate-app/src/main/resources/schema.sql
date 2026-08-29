@@ -23,3 +23,8 @@ CREATE TABLE IF NOT EXISTS checklist (
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP NOT NULL
 );
+
+CREATE INDEX IF NOT EXISTS idx_schedule_start_at ON schedule (start_at);
+CREATE INDEX IF NOT EXISTS idx_schedule_expired ON schedule (completed, end_at);
+CREATE INDEX IF NOT EXISTS idx_checklist_date ON checklist (date);
+CREATE INDEX IF NOT EXISTS idx_checklist_schedule_sort ON checklist (schedule_id, sort_order);

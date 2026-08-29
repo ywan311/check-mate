@@ -11,6 +11,7 @@ import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import org.springframework.context.annotation.Import;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -24,6 +25,7 @@ import static org.mockito.Mockito.when;
 /** ScheduleController 단위 테스트 (WebFlux) */
 @WebFluxTest(controllers = ScheduleController.class)
 @AutoConfigureWebTestClient
+@Import({ScheduleController.class, ApiExceptionHandler.class})
 class ScheduleControllerTest {
 
     @Autowired
@@ -133,5 +135,26 @@ class ScheduleControllerTest {
                 .exchange()
                 .expectStatus().isNoContent();
         verify(scheduleApplicationService).delete(1L);
+    }
+
+    @Test
+    @DisplayName("GET /api/schedules: 음수 page는 400")
+    void list_rejectsNegativePage() {
+        webTestClient.get()
+                .uri("/api/schedules?page=-1")
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
+    }
+
+    @Test
+    @DisplayName("POST /api/schedules: 종료가 시작보다 빠르면 400")
+    void create_rejectsInvalidPeriod() {
+        webTestClient.post()
+                .uri("/api/schedules")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue("{\"title\":\"회의\",\"startAt\":\"2025-03-01T11:00:00Z\",\"endAt\":\"2025-03-01T10:00:00Z\"}")
+                .exchange()
+                .expectStatus().isBadRequest();
     }
 }

@@ -23,8 +23,7 @@ public class ScheduleBatchService {
      */
     public Mono<Long> completeExpiredSchedules(Instant before) {
         Instant to = before != null ? before : Instant.now();
-        return scheduleRepository.findAll(null, to, 0, 10_000)
-                .filter(s -> !s.isCompleted())
+        return scheduleRepository.findExpiredBefore(to)
                 .map(s -> s.complete(true))
                 .flatMap(scheduleRepository::save)
                 .count();

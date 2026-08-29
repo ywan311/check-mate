@@ -2,4 +2,5 @@ dependencies {
     api project(':check-mate-application')
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
     implementation 'org.springframework.kafka:spring-kafka'
+    testImplementation 'io.projectreactor:reactor-test'
 }

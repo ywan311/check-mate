@@ -7,6 +7,7 @@ import com.yoowkim.checkmate.domain.checklist.Checklist;
 import com.yoowkim.checkmate.domain.checklist.ChecklistRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.data.domain.PageRequest;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -34,16 +35,12 @@ public class R2dbcChecklistRepository implements ChecklistRepository {
     @Override
     public Flux<Checklist> findAll(Instant from, Instant to, Long scheduleId, int page, int size) {
         if (scheduleId != null) {
-            return r2dbcRepository.findByScheduleIdOrderBySortOrderAsc(scheduleId)
-                    .skip((long) page * size)
-                    .take(size)
+            return r2dbcRepository.findByScheduleIdOrderBySortOrderAsc(scheduleId, PageRequest.of(page, size))
                     .map(mapper::toDomain);
         }
         Instant fromInstant = from != null ? from : Instant.EPOCH;
         Instant toInstant = to != null ? to : Instant.now().plusSeconds(365 * 24 * 3600);
-        return r2dbcRepository.findByDateBetweenOrderBySortOrderAscDateAsc(fromInstant, toInstant)
-                .skip((long) page * size)
-                .take(size)
+        return r2dbcRepository.findByDateBetweenOrderBySortOrderAscDateAsc(fromInstant, toInstant, PageRequest.of(page, size))
                 .map(mapper::toDomain);
     }
 

@@ -14,10 +14,13 @@ import org.springframework.test.util.ReflectionTestUtils;
 import reactor.test.StepVerifier;
 
 import java.time.Instant;
+import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /** KafkaEventPublisher 단위 테스트 */
 @ExtendWith(MockitoExtension.class)
@@ -44,6 +47,8 @@ class KafkaEventPublisherTest {
                 .payload("회의")
                 .occurredAt(Instant.now())
                 .build();
+        when(kafkaTemplate.send(anyString(), anyString(), anyString()))
+                .thenReturn(CompletableFuture.completedFuture(null));
 
         StepVerifier.create(publisher.publish(event))
                 .verifyComplete();
@@ -54,5 +59,23 @@ class KafkaEventPublisherTest {
         assertThat(keyCaptor.getValue()).isEqualTo(ScheduleEvent.TYPE_CREATED);
         assertThat(valueCaptor.getValue()).contains("schedule.created");
         assertThat(valueCaptor.getValue()).contains("회의");
+    }
+
+    @Test
+    @DisplayName("publish: broker 전송 실패를 호출자에게 전달")
+    void publish_propagatesKafkaFailure() {
+        DomainEvent event = ScheduleEvent.builder()
+                .type(ScheduleEvent.TYPE_CREATED)
+                .scheduleId(1L)
+                .payload("회의")
+                .occurredAt(Instant.now())
+                .build();
+        when(kafkaTemplate.send(anyString(), anyString(), anyString()))
+                .thenReturn(CompletableFuture.failedFuture(new IllegalStateException("broker unavailable")));
+
+        StepVerifier.create(publisher.publish(event))
+                .expectErrorMatches(error -> error instanceof IllegalStateException
+                        && error.getMessage().equals("broker unavailable"))
+                .verify();
     }
 }

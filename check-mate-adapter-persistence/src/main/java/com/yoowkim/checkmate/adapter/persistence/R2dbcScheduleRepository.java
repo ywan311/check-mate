@@ -7,6 +7,7 @@ import com.yoowkim.checkmate.domain.schedule.Schedule;
 import com.yoowkim.checkmate.domain.schedule.ScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.data.domain.PageRequest;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -23,10 +24,7 @@ public class R2dbcScheduleRepository implements ScheduleRepository {
     @Override
     public Mono<Schedule> save(Schedule schedule) {
         ScheduleEntity entity = mapper.toEntity(schedule);
-        return (schedule.getId() == null
-                ? r2dbcRepository.save(entity)
-                : r2dbcRepository.save(entity))
-                .map(mapper::toDomain);
+        return r2dbcRepository.save(entity).map(mapper::toDomain);
     }
 
     @Override
@@ -38,9 +36,13 @@ public class R2dbcScheduleRepository implements ScheduleRepository {
     public Flux<Schedule> findAll(Instant from, Instant to, int page, int size) {
         Instant fromInstant = from != null ? from : Instant.EPOCH;
         Instant toInstant = to != null ? to : Instant.now().plusSeconds(365 * 24 * 3600);
-        return r2dbcRepository.findByStartAtBetweenOrderByStartAtAsc(fromInstant, toInstant)
-                .skip((long) page * size)
-                .take(size)
+        return r2dbcRepository.findByStartAtBetweenOrderByStartAtAsc(fromInstant, toInstant, PageRequest.of(page, size))
+                .map(mapper::toDomain);
+    }
+
+    @Override
+    public Flux<Schedule> findExpiredBefore(Instant before) {
+        return r2dbcRepository.findByEndAtBeforeAndCompletedFalseOrderByEndAtAsc(before)
                 .map(mapper::toDomain);
     }
 

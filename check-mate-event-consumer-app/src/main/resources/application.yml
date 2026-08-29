@@ -2,7 +2,7 @@ spring:
   application:
     name: check-mate-event-consumer
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
       group-id: check-mate-event-consumer
       auto-offset-reset: earliest

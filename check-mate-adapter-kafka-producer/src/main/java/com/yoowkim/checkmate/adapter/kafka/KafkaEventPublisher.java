@@ -25,19 +25,19 @@ public class KafkaEventPublisher implements EventPublisher {
     @Value("${check-mate.kafka.topic.domain-events:check-mate-domain-events}")
     private String topic;
 
-    /** 이벤트를 JSON으로 직렬화해 Kafka 토픽에 전송. 실패 시 로그 후 완료 처리 */
+    /** 이벤트를 JSON으로 직렬화하고 broker 전송 완료까지 기다린다. */
     @Override
     public Mono<Void> publish(DomainEvent event) {
-        return Mono.fromCallable(() -> {
+        return Mono.defer(() -> {
+                    try {
                     String payload = toPayload(event);
-                    kafkaTemplate.send(topic, event.getType(), payload);
-                    log.debug("Published event type={} to topic={}", event.getType(), topic);
-                    return null;
+                    return Mono.fromFuture(kafkaTemplate.send(topic, event.getType(), payload));
+                    } catch (JsonProcessingException exception) {
+                        return Mono.error(exception);
+                    }
                 })
-                .onErrorResume(e -> {
-                    log.warn("Failed to publish event: {}", e.getMessage());
-                    return Mono.empty();
-                })
+                .doOnSuccess(result -> log.debug("Published event type={} to topic={}", event.getType(), topic))
+                .doOnError(error -> log.warn("Failed to publish event type={} to topic={}", event.getType(), topic, error))
                 .then();
     }
 

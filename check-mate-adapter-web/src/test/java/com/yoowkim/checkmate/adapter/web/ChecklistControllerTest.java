@@ -10,6 +10,7 @@ import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import org.springframework.context.annotation.Import;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
@@ -21,6 +22,7 @@ import static org.mockito.Mockito.when;
 /** ChecklistController 단위 테스트 (WebFlux) */
 @WebFluxTest(controllers = ChecklistController.class)
 @AutoConfigureWebTestClient
+@Import({ChecklistController.class, ApiExceptionHandler.class})
 class ChecklistControllerTest {
 
     @Autowired
@@ -116,5 +118,17 @@ class ChecklistControllerTest {
                 .exchange()
                 .expectStatus().isNoContent();
         verify(checklistApplicationService).delete(2L);
+    }
+
+    @Test
+    @DisplayName("POST /api/checklists: 공백 제목은 400")
+    void create_rejectsBlankTitle() {
+        webTestClient.post()
+                .uri("/api/checklists")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue("{\"title\":\"   \"}")
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
     }
 }

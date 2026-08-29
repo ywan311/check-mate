@@ -3,6 +3,7 @@ package com.yoowkim.checkmate.application.service;
 import com.yoowkim.checkmate.application.dto.checklist.ChecklistRequestDto;
 import com.yoowkim.checkmate.application.dto.checklist.ChecklistResponseDto;
 import com.yoowkim.checkmate.application.event.ChecklistEvent;
+import com.yoowkim.checkmate.application.exception.ResourceNotFoundException;
 import com.yoowkim.checkmate.domain.checklist.Checklist;
 import com.yoowkim.checkmate.domain.checklist.ChecklistRepository;
 import com.yoowkim.checkmate.domain.event.EventPublisher;
@@ -48,6 +49,7 @@ public class ChecklistApplicationService {
     /** id로 체크리스트 단건 조회 */
     public Mono<ChecklistResponseDto> getById(Long id) {
         return checklistRepository.findById(id)
+                .switchIfEmpty(Mono.error(new ResourceNotFoundException("Checklist", id)))
                 .map(ChecklistResponseDto::from);
     }
 
@@ -60,6 +62,7 @@ public class ChecklistApplicationService {
     /** 체크리스트 수정 후 UPDATED 이벤트 발행 */
     public Mono<ChecklistResponseDto> update(Long id, ChecklistRequestDto dto) {
         return checklistRepository.findById(id)
+                .switchIfEmpty(Mono.error(new ResourceNotFoundException("Checklist", id)))
                 .flatMap(checklist -> {
                     Checklist updated = Checklist.builder()
                             .id(id)
@@ -85,6 +88,7 @@ public class ChecklistApplicationService {
     /** 체크 여부 토글 후 TOGGLED 이벤트 발행 */
     public Mono<ChecklistResponseDto> toggle(Long id) {
         return checklistRepository.findById(id)
+                .switchIfEmpty(Mono.error(new ResourceNotFoundException("Checklist", id)))
                 .map(Checklist::toggleChecked)
                 .flatMap(checklistRepository::save)
                 .flatMap(s -> eventPublisher.publish(ChecklistEvent.builder()
@@ -98,12 +102,14 @@ public class ChecklistApplicationService {
 
     /** 체크리스트 삭제 후 DELETED 이벤트 발행 */
     public Mono<Void> delete(Long id) {
-        return checklistRepository.deleteById(id)
+        return checklistRepository.findById(id)
+                .switchIfEmpty(Mono.error(new ResourceNotFoundException("Checklist", id)))
+                .flatMap(existing -> checklistRepository.deleteById(id))
                 .then(eventPublisher.publish(ChecklistEvent.builder()
-                        .type(ChecklistEvent.TYPE_DELETED)
-                        .checklistId(id)
-                        .payload("")
-                        .occurredAt(Instant.now())
-                        .build()));
+                    .type(ChecklistEvent.TYPE_DELETED)
+                    .checklistId(id)
+                    .payload("")
+                    .occurredAt(Instant.now())
+                    .build()));
     }
 }

@@ -23,7 +23,7 @@ class ScheduleTest {
                 .memo(null)
                 .allDay(false)
                 .completed(false)
-                .repeatType(Schedule.RepeatType.NONE)
+                .repeatType(RepeatType.NONE)
                 .createdAt(NOW)
                 .updatedAt(NOW)
                 .build();
@@ -46,7 +46,7 @@ class ScheduleTest {
                 .memo(null)
                 .allDay(false)
                 .completed(false)
-                .repeatType(Schedule.RepeatType.NONE)
+                .repeatType(RepeatType.NONE)
                 .createdAt(NOW)
                 .updatedAt(NOW)
                 .build();
@@ -69,7 +69,7 @@ class ScheduleTest {
                 .memo(null)
                 .allDay(true)
                 .completed(true)
-                .repeatType(Schedule.RepeatType.DAILY)
+                .repeatType(RepeatType.DAILY)
                 .createdAt(NOW)
                 .updatedAt(NOW)
                 .build();
@@ -77,6 +77,6 @@ class ScheduleTest {
         Schedule uncompleted = schedule.complete(false);
 
         assertThat(uncompleted.isCompleted()).isFalse();
-        assertThat(uncompleted.getRepeatType()).isEqualTo(Schedule.RepeatType.DAILY);
+        assertThat(uncompleted.getRepeatType()).isEqualTo(RepeatType.DAILY);
     }
 }

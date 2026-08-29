@@ -55,7 +55,7 @@ class ScheduleApplicationServiceTest {
                 .memo("주간 회의")
                 .allDay(false)
                 .completed(false)
-                .repeatType(Schedule.RepeatType.NONE)
+                .repeatType(com.yoowkim.checkmate.domain.schedule.RepeatType.NONE)
                 .createdAt(NOW)
                 .updatedAt(NOW)
                 .build();
@@ -85,7 +85,7 @@ class ScheduleApplicationServiceTest {
                 .memo(null)
                 .allDay(false)
                 .completed(true)
-                .repeatType(Schedule.RepeatType.NONE)
+                .repeatType(com.yoowkim.checkmate.domain.schedule.RepeatType.NONE)
                 .createdAt(NOW)
                 .updatedAt(NOW)
                 .build();
@@ -111,7 +111,7 @@ class ScheduleApplicationServiceTest {
                 .memo(null)
                 .allDay(false)
                 .completed(false)
-                .repeatType(Schedule.RepeatType.NONE)
+                .repeatType(com.yoowkim.checkmate.domain.schedule.RepeatType.NONE)
                 .createdAt(NOW)
                 .updatedAt(NOW)
                 .build();
@@ -129,6 +129,10 @@ class ScheduleApplicationServiceTest {
     @Test
     @DisplayName("delete: 삭제 후 DELETED 이벤트 발행")
     void delete_deletesAndPublishes() {
+        Schedule existing = Schedule.builder().id(1L).title("회의").startAt(NOW).completed(false)
+                .repeatType(com.yoowkim.checkmate.domain.schedule.RepeatType.NONE)
+                .createdAt(NOW).updatedAt(NOW).build();
+        when(scheduleRepository.findById(1L)).thenReturn(Mono.just(existing));
         when(scheduleRepository.deleteById(1L)).thenReturn(Mono.empty());
         when(eventPublisher.publish(any())).thenReturn(Mono.empty());
 

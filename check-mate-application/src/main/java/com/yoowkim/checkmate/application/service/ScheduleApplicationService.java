@@ -3,6 +3,7 @@ package com.yoowkim.checkmate.application.service;
 import com.yoowkim.checkmate.application.dto.schedule.ScheduleRequestDto;
 import com.yoowkim.checkmate.application.dto.schedule.ScheduleResponseDto;
 import com.yoowkim.checkmate.application.event.ScheduleEvent;
+import com.yoowkim.checkmate.application.exception.ResourceNotFoundException;
 import com.yoowkim.checkmate.domain.event.EventPublisher;
 import com.yoowkim.checkmate.domain.schedule.RepeatType;
 import com.yoowkim.checkmate.domain.schedule.Schedule;
@@ -50,6 +51,7 @@ public class ScheduleApplicationService {
     /** id로 일정 단건 조회 */
     public Mono<ScheduleResponseDto> getById(Long id) {
         return scheduleRepository.findById(id)
+                .switchIfEmpty(Mono.error(new ResourceNotFoundException("Schedule", id)))
                 .map(ScheduleResponseDto::from);
     }
 
@@ -62,6 +64,7 @@ public class ScheduleApplicationService {
     /** 일정 수정 후 UPDATED 이벤트 발행 */
     public Mono<ScheduleResponseDto> update(Long id, ScheduleRequestDto dto) {
         return scheduleRepository.findById(id)
+                .switchIfEmpty(Mono.error(new ResourceNotFoundException("Schedule", id)))
                 .flatMap(schedule -> {
                     RepeatType repeatType = parseRepeatType(dto.getRepeatType());
                     Schedule updated = Schedule.builder()
@@ -90,6 +93,7 @@ public class ScheduleApplicationService {
     /** 완료 여부 변경 후 COMPLETED 이벤트 발행 */
     public Mono<ScheduleResponseDto> complete(Long id, boolean completed) {
         return scheduleRepository.findById(id)
+                .switchIfEmpty(Mono.error(new ResourceNotFoundException("Schedule", id)))
                 .map(s -> s.complete(completed))
                 .flatMap(scheduleRepository::save)
                 .flatMap(s -> eventPublisher.publish(ScheduleEvent.builder()
@@ -103,7 +107,9 @@ public class ScheduleApplicationService {
 
     /** 일정 삭제 후 DELETED 이벤트 발행 */
     public Mono<Void> delete(Long id) {
-        return scheduleRepository.deleteById(id)
+        return scheduleRepository.findById(id)
+                .switchIfEmpty(Mono.error(new ResourceNotFoundException("Schedule", id)))
+                .flatMap(existing -> scheduleRepository.deleteById(id))
                 .then(eventPublisher.publish(ScheduleEvent.builder()
                         .type(ScheduleEvent.TYPE_DELETED)
                         .scheduleId(id)

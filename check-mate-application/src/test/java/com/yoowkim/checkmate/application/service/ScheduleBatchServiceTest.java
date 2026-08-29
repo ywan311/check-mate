@@ -43,44 +43,32 @@ class ScheduleBatchServiceTest {
                 .memo(null)
                 .allDay(false)
                 .completed(false)
-                .repeatType(Schedule.RepeatType.NONE)
+                .repeatType(com.yoowkim.checkmate.domain.schedule.RepeatType.NONE)
                 .createdAt(NOW)
                 .updatedAt(NOW)
                 .build();
         Schedule completed = expired.complete(true);
-        when(scheduleRepository.findAll(null, NOW, 0, 10_000)).thenReturn(Flux.just(expired));
+        when(scheduleRepository.findExpiredBefore(NOW)).thenReturn(Flux.just(expired));
         when(scheduleRepository.save(any(Schedule.class))).thenReturn(Mono.just(completed));
 
         StepVerifier.create(scheduleBatchService.completeExpiredSchedules(NOW))
                 .assertNext(count -> assertThat(count).isEqualTo(1L))
                 .verifyComplete();
 
-        verify(scheduleRepository).findAll(null, NOW, 0, 10_000);
+        verify(scheduleRepository).findExpiredBefore(NOW);
         verify(scheduleRepository).save(any(Schedule.class));
     }
 
     @Test
-    @DisplayName("completeExpiredSchedules: 이미 완료된 일정은 제외된다")
-    void completeExpiredSchedules_skipsAlreadyCompleted() {
-        Schedule alreadyCompleted = Schedule.builder()
-                .id(2L)
-                .title("완료된 일정")
-                .startAt(NOW.minusSeconds(3600))
-                .endAt(NOW.minusSeconds(1800))
-                .memo(null)
-                .allDay(false)
-                .completed(true)
-                .repeatType(Schedule.RepeatType.NONE)
-                .createdAt(NOW)
-                .updatedAt(NOW)
-                .build();
-        when(scheduleRepository.findAll(null, NOW, 0, 10_000)).thenReturn(Flux.just(alreadyCompleted));
+    @DisplayName("completeExpiredSchedules: 만료된 미완료 일정이 없으면 0을 반환한다")
+    void completeExpiredSchedules_returnsZeroWhenNoneExpired() {
+        when(scheduleRepository.findExpiredBefore(NOW)).thenReturn(Flux.empty());
 
         StepVerifier.create(scheduleBatchService.completeExpiredSchedules(NOW))
                 .assertNext(count -> assertThat(count).isEqualTo(0L))
                 .verifyComplete();
 
-        verify(scheduleRepository).findAll(null, NOW, 0, 10_000);
+        verify(scheduleRepository).findExpiredBefore(NOW);
         verify(scheduleRepository, never()).save(any(Schedule.class));
     }
 }
