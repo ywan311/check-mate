@@ -57,6 +57,11 @@
 ./gradlew clean build
 ```
 
+## 협업 규칙
+
+- 브랜치 생성, 커밋, Pull Request와 병합 방식은 [Git Flow 규칙](docs/GIT_FLOW.md)을 따른다.
+- 모든 변경은 `./gradlew clean test build --no-daemon`을 통과해야 한다.
+
 ## 기술 스택
 
 - Java 21, Spring Boot 3.3.5
